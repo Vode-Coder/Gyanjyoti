@@ -1,0 +1,12 @@
+export const studentShowcase = [
+  { id: 1, name: "Ishita Verma", department: "cse", year: "4th Year", category: "Toppers", achievement: "University Gold Medalist", story: "Balanced a 9.8 CGPA with a part-time research assistantship in federated learning.", image: "https://picsum.photos/seed/stu-1/400/400" },
+  { id: 2, name: "Aarav Singh", department: "cyber", year: "3rd Year", category: "Hackathon winners", achievement: "1st place, National CTF Championship", story: "Started with the 100-Day Pentesting Challenge as a first-year, now leads Byte Breakers.", image: "https://picsum.photos/seed/stu-2/400/400" },
+  { id: 3, name: "Neha Pillai", department: "mech", year: "4th Year", category: "Sports champions", achievement: "Player of the Tournament, Inter-College Cricket Cup", story: "Captains the Kestrel Warriors while pursuing a robotics minor.", image: "https://picsum.photos/seed/stu-3/400/400" },
+  { id: 4, name: "Devansh Oberoi", department: "it", year: "3rd Year", category: "Entrepreneurs", achievement: "Founder, a campus food-delivery startup with 4,000+ users", story: "Bootstrapped the app from a hostel room using skills from the CodeGen build nights.", image: "https://picsum.photos/seed/stu-4/400/400" },
+  { id: 5, name: "Rohan Chatterjee", department: "cse", year: "4th Year", category: "Researchers", achievement: "Published in IEEE Access", story: "Co-authored a paper on federated learning for edge devices under Dr. Ananya Rao.", image: "https://picsum.photos/seed/stu-5/400/400" },
+  { id: 6, name: "Kavya Reddy", department: "ece", year: "2nd Year", category: "Artists", achievement: "Solo exhibition, campus photo gallery", story: "Frame & Focus club member whose golden-hour photowalk series went campus-viral.", image: "https://picsum.photos/seed/stu-6/400/400" },
+  { id: 7, name: "Simran Kaur", department: "eee", year: "3rd Year", category: "Sports champions", achievement: "State Runner-up, Badminton Singles", story: "Trains at 5:30 AM before a full academic day, balancing both without missing a beat.", image: "https://picsum.photos/seed/stu-7/400/400" },
+  { id: 8, name: "Yash Malhotra", department: "civil", year: "4th Year", category: "Creators", achievement: "Built a low-cost water-quality IoT sensor, patent filed", story: "Combined civil and embedded systems knowledge into a real deployable prototype.", image: "https://picsum.photos/seed/stu-8/400/400" },
+];
+
+export const showcaseCategories = [...new Set(studentShowcase.map((s) => s.category))];
