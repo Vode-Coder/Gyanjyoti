@@ -1,13 +1,14 @@
 import { Link } from "react-router-dom";
 import { ChevronRight, Inbox, Loader2, X } from "lucide-react";
 
-export function SectionHeader({ eyebrow, title, description, action }) {
+export function SectionHeader({ eyebrow, title, description, action, badge }) {
+  const displayEyebrow = eyebrow || badge;
   return (
     <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
       <div>
-        {eyebrow && (
+        {displayEyebrow && (
           <p className="code-tag text-xs uppercase tracking-widest text-kestrel-600 dark:text-kestrel-400 mb-2">
-            {eyebrow}
+            {displayEyebrow}
           </p>
         )}
         <h2 className="font-display text-3xl sm:text-4xl font-semibold text-ink dark:text-white">{title}</h2>
@@ -16,6 +17,16 @@ export function SectionHeader({ eyebrow, title, description, action }) {
         )}
       </div>
       {action}
+    </div>
+  );
+}
+
+export const PageHeader = SectionHeader;
+
+export function Card({ children, className = "" }) {
+  return (
+    <div className={`rounded-2xl border border-ink/10 dark:border-white/10 bg-paper dark:bg-navy-800 shadow-lg ${className}`}>
+      {children}
     </div>
   );
 }
@@ -61,6 +72,9 @@ export function Badge({ children, tone = "kestrel" }) {
   const tones = {
     kestrel: "bg-kestrel-50 text-kestrel-700 dark:bg-kestrel-500/15 dark:text-kestrel-400",
     amber: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
+    emerald: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
+    rose: "bg-rose-500/10 text-rose-600 dark:text-rose-400",
+    indigo: "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400",
     teal: "bg-teal-500/10 text-teal-600 dark:text-teal-400",
     coral: "bg-coral-500/10 text-coral-500",
     ink: "bg-ink/5 text-ink-soft dark:bg-white/10 dark:text-white/60",

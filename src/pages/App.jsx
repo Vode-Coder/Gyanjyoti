@@ -6,6 +6,7 @@ import BackToTop from "../components/BackToTop";
 import Toaster from "../components/Toaster";
 import SearchOverlay from "../components/SearchOverlay";
 import PersonalizationPanel from "../components/PersonalizationPanel";
+import { RequireAuth } from "../components/RequireAuth";
 
 import Home from "./Home";
 import About from "./About";
@@ -31,6 +32,9 @@ import Gallery from "./Gallery";
 import StudentLife from "./StudentLife";
 import SearchResults from "./SearchResults";
 import Contact from "./Contact";
+import Login from "./Login";
+import Register from "./Register";
+import AdminDashboard from "./admin/AdminDashboard";
 import NotFound from "./NotFound";
 
 function ScrollToTop() {
@@ -86,6 +90,16 @@ export default function App() {
           <Route path="/student-life" element={<StudentLife />} />
           <Route path="/search" element={<SearchResults />} />
           <Route path="/contact" element={<Contact />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route
+            path="/admin"
+            element={
+              <RequireAuth allowedRoles={["ADMIN", "CLUB_COORDINATOR"]}>
+                <AdminDashboard />
+              </RequireAuth>
+            }
+          />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

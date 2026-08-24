@@ -1,0 +1,313 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                    String                 @id @default(uuid())
+  email                 String                 @unique
+  passwordHash          String
+  role                  String                 @default("STUDENT") // STUDENT, FACULTY, CLUB_COORDINATOR, ADMIN
+  branch                String?
+  year                  String?
+  name                  String
+  avatarUrl             String?
+  createdAt             DateTime               @default(now())
+  updatedAt             DateTime               @updatedAt
+
+  sessions              Session[]
+  facultyProfile        Faculty?
+  clubApplications      ClubApplication[]
+  eventRegistrations    EventRegistration[]
+  roomBookings          RoomBooking[]
+  bookLoans             BookLoan[]
+  placementApplications PlacementApplication[]
+  auditLogs             AuditLog[]
+  galleryUploads        GalleryMedia[]
+}
+
+model Session {
+  id               String   @id @default(uuid())
+  userId           String
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  refreshTokenHash String
+  expiresAt        DateTime
+  ip               String?
+  userAgent        String?
+  createdAt        DateTime @default(now())
+}
+
+model Department {
+  id          String       @id @default(uuid())
+  code        String       @unique
+  name        String
+  description String
+  hodId       String?
+  imageUrl    String?
+  createdAt   DateTime     @default(now())
+
+  faculty     Faculty[]
+  labs        Laboratory[]
+  events      Event[]
+  notices     Notice[]
+  alumni      Alumni[]
+}
+
+model Faculty {
+  id           String     @id @default(uuid())
+  userId       String?    @unique
+  user         User?      @relation(fields: [userId], references: [id])
+  departmentId String
+  department   Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  name         String
+  designation  String
+  qualification String
+  email        String
+  expertise    String     // JSON array as string for sqlite compatibility
+  publications Int        @default(0)
+  imageUrl     String?
+  createdAt    DateTime   @default(now())
+
+  labsInCharge Laboratory[]
+}
+
+model Laboratory {
+  id                String     @id @default(uuid())
+  departmentId      String
+  department        Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  name              String
+  description       String
+  equipment         String     // JSON array string
+  capacity          Int
+  facultyInChargeId String?
+  facultyInCharge   Faculty?   @relation(fields: [facultyInChargeId], references: [id])
+  imageUrl          String?
+  createdAt         DateTime   @default(now())
+}
+
+model Club {
+  id            String            @id @default(uuid())
+  name          String
+  category      String
+  description   String
+  coordinatorId String?
+  imageUrl      String?
+  createdAt     DateTime          @default(now())
+
+  applications  ClubApplication[]
+}
+
+model ClubApplication {
+  id        String   @id @default(uuid())
+  clubId    String
+  club      Club     @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  name      String
+  email     String
+  branch    String
+  year      String
+  skills    String
+  reason    String
+  status    String   @default("PENDING") // PENDING, APPROVED, REJECTED
+  createdAt DateTime @default(now())
+}
+
+model Event {
+  id           String              @id @default(uuid())
+  title        String
+  category     String
+  departmentId String?
+  department   Department?         @relation(fields: [departmentId], references: [id])
+  date         String
+  time         String
+  venue        String
+  organizer    String
+  description  String
+  capacity     Int                 @default(100)
+  imageUrl     String?
+  createdAt    DateTime            @default(now())
+
+  registrations EventRegistration[]
+}
+
+model EventRegistration {
+  id        String   @id @default(uuid())
+  eventId   String
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  name      String
+  email     String
+  branch    String
+  year      String
+  phone     String
+  status    String   @default("REGISTERED") // REGISTERED, CANCELLED
+  createdAt DateTime @default(now())
+
+  @@unique([eventId, email])
+}
+
+model Room {
+  id         String        @id @default(uuid())
+  name       String
+  type       String        // Lecture Hall, Computer Lab, Seminar Room, etc.
+  building   String
+  floor      String
+  capacity   Int
+  facilities String        // JSON array string
+  createdAt  DateTime      @default(now())
+
+  bookings   RoomBooking[]
+}
+
+model RoomBooking {
+  id        String   @id @default(uuid())
+  roomId    String
+  room      Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  date      String
+  startTime String
+  endTime   String
+  bookedBy  String
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  purpose   String
+  status    String   @default("CONFIRMED") // CONFIRMED, CANCELLED
+  createdAt DateTime @default(now())
+}
+
+model LibraryBook {
+  id              String     @id @default(uuid())
+  title           String
+  author          String
+  isbn            String     @unique
+  subject         String
+  type            String     @default("Book") // Book, Journal, Reference
+  totalCopies     Int
+  availableCopies Int
+  coverUrl        String?
+  createdAt       DateTime   @default(now())
+
+  loans           BookLoan[]
+}
+
+model BookLoan {
+  id         String      @id @default(uuid())
+  bookId     String
+  book       LibraryBook @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  userId     String?
+  user       User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  userName   String
+  userEmail  String
+  issuedAt   DateTime    @default(now())
+  dueAt      DateTime
+  returnedAt DateTime?
+  fineAmount Float       @default(0.0)
+}
+
+model Achievement {
+  id          String   @id @default(uuid())
+  title       String
+  studentName String
+  category    String
+  date        String
+  description String
+  imageUrl    String?
+  rank        String?
+  createdAt   DateTime @default(now())
+}
+
+model Notice {
+  id           String      @id @default(uuid())
+  title        String
+  category     String
+  date         String
+  pinned       Boolean     @default(false)
+  departmentId String?
+  department   Department? @relation(fields: [departmentId], references: [id])
+  body         String
+  createdAt    DateTime    @default(now())
+}
+
+model Alumni {
+  id           String      @id @default(uuid())
+  name         String
+  gradYear     Int
+  departmentId String?
+  department   Department? @relation(fields: [departmentId], references: [id])
+  company      String
+  role         String
+  testimonial  String
+  imageUrl     String?
+  createdAt    DateTime    @default(now())
+}
+
+model GalleryMedia {
+  id         String   @id @default(uuid())
+  category   String
+  caption    String
+  imageUrl   String
+  uploadedBy String?
+  user       User?    @relation(fields: [uploadedBy], references: [id])
+  createdAt  DateTime @default(now())
+}
+
+model Recruiter {
+  id        String           @id @default(uuid())
+  name      String
+  logoUrl   String?
+  createdAt DateTime         @default(now())
+
+  drives    PlacementDrive[]
+}
+
+model PlacementDrive {
+  id           String                 @id @default(uuid())
+  recruiterId  String
+  recruiter    Recruiter              @relation(fields: [recruiterId], references: [id], onDelete: Cascade)
+  role         String
+  eligibility  String
+  duration     String
+  deadline     String
+  createdAt    DateTime               @default(now())
+
+  applications PlacementApplication[]
+}
+
+model PlacementApplication {
+  id        String         @id @default(uuid())
+  driveId   String
+  drive     PlacementDrive @relation(fields: [driveId], references: [id], onDelete: Cascade)
+  userId    String?
+  user      User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
+  name      String
+  email     String
+  resumeUrl String
+  status    String         @default("APPLIED") // APPLIED, SHORTLISTED, INTERVIEWING, OFFERED, REJECTED
+  createdAt DateTime       @default(now())
+}
+
+model ContactMessage {
+  id        String   @id @default(uuid())
+  name      String
+  email     String
+  subject   String
+  message   String
+  status    String   @default("UNREAD") // UNREAD, READ, REPLIED
+  createdAt DateTime @default(now())
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action    String
+  entity    String
+  entityId  String?
+  metadata  String?  // JSON string of changes/metadata
+  createdAt DateTime @default(now())
+}

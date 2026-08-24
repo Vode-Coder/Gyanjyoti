@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { NavLink, Link } from "react-router-dom";
+import { NavLink, Link, useNavigate } from "react-router-dom";
 import {
   Search,
   Moon,
@@ -10,8 +10,12 @@ import {
   GraduationCap,
   ChevronDown,
   Radar,
+  User,
+  LogOut,
+  ShieldCheck,
 } from "lucide-react";
 import { useApp } from "../context/AppContext";
+import { useAuth } from "../context/AuthContext";
 
 const MEGA = {
   Academics: [
@@ -45,8 +49,12 @@ const linkBase = "text-sm font-medium transition-colors";
 
 export default function Navbar({ onOpenSearch, onOpenPersonalize }) {
   const { darkMode, toggleDarkMode, personalization } = useApp();
+  const { user, logout, isCoordinator } = useAuth();
+  const navigate = useNavigate();
+
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [userDropdownOpen, setUserDropdownOpen] = useState(false);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -64,6 +72,12 @@ export default function Navbar({ onOpenSearch, onOpenPersonalize }) {
       document.body.style.overflow = "";
     };
   }, [mobileOpen]);
+
+  const handleLogout = async () => {
+    await logout();
+    setUserDropdownOpen(false);
+    navigate('/');
+  };
 
   return (
     <header
@@ -149,6 +163,59 @@ export default function Navbar({ onOpenSearch, onOpenPersonalize }) {
             <GraduationCap size={15} />
             {personalization.branch ? personalization.branch.toUpperCase() : "For you"}
           </button>
+
+          {/* User Profile / Auth Button */}
+          {user ? (
+            <div className="relative">
+              <button
+                onClick={() => setUserDropdownOpen(!userDropdownOpen)}
+                className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 text-amber-500 hover:bg-amber-500/20 transition text-xs font-semibold"
+              >
+                <img
+                  src={user.avatarUrl || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100"}
+                  alt={user.name}
+                  className="w-5 h-5 rounded-full object-cover"
+                />
+                <span className="hidden sm:inline max-w-[100px] truncate">{user.name}</span>
+                <ChevronDown size={14} />
+              </button>
+
+              {userDropdownOpen && (
+                <div className="absolute right-0 top-full mt-2 w-48 rounded-xl border border-ink/10 dark:border-white/10 bg-paper dark:bg-navy-800 shadow-xl p-1.5 z-50">
+                  <div className="px-3 py-2 border-b border-ink/10 dark:border-white/10 mb-1">
+                    <p className="font-semibold text-xs text-ink dark:text-white truncate">{user.name}</p>
+                    <p className="text-[10px] text-amber-500 font-bold uppercase">{user.role}</p>
+                  </div>
+                  {isCoordinator && (
+                    <Link
+                      to="/admin"
+                      onClick={() => setUserDropdownOpen(false)}
+                      className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold text-amber-500 hover:bg-amber-500/10"
+                    >
+                      <ShieldCheck size={14} />
+                      Admin Dashboard
+                    </Link>
+                  )}
+                  <button
+                    onClick={handleLogout}
+                    className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold text-rose-500 hover:bg-rose-500/10 transition text-left"
+                  >
+                    <LogOut size={14} />
+                    Sign Out
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : (
+            <Link
+              to="/login"
+              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-500 text-slate-950 font-bold text-xs hover:bg-amber-400 transition shadow-sm"
+            >
+              <User size={14} />
+              Sign In
+            </Link>
+          )}
+
           <button
             onClick={toggleDarkMode}
             aria-label="Toggle dark mode"
